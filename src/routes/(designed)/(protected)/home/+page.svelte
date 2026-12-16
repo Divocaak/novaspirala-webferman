@@ -59,19 +59,18 @@
 	};
 
 	function toggleOnlyWhereAssigned(checked) {
-		updateParams({
-			only_uid: checked ? user.id : null
-		});
+		updateParams({ only_uid: checked ? user.id : null });
 	}
 </script>
 
 <h2>home</h2>
 <br />
-{#if data.notifications.length > 0}
-	<button class="custom-btn" on:click={switchNotificationsModal}>
-		✦ <b>{data.notifications.length}</b> nové notifikace
-	</button><br />
-{/if}
+<!-- {#if data.notifications.length > 0} -->
+<!-- TODO notifikace (x nových) -->
+<button class="custom-btn" on:click={switchNotificationsModal}>
+	✦ <b>{data.notifications.length}</b> nové notifikace
+</button><br />
+<!-- {/if} -->
 {#if user.isSysAdmin()}<a href="/sysadmin">sysadmin</a><br /><br />{/if}
 {#if user.hasSubtitlesRole()}<a href="/subtitles">Titulky</a><br />{/if}
 {#if user.isAllowedToITSupport()}<a href="/itsupport">IT podpora</a><br />{/if}

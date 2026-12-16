@@ -1,3 +1,5 @@
+/* TODO delete when not used */
+
 import { pool } from "$lib/db/mysql.js";
 
 export async function POST({ params, request }) {

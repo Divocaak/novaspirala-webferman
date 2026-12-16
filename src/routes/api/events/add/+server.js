@@ -1,4 +1,5 @@
 import { pool } from '$lib/db/mysql.js';
+import { createNotification } from '$lib/server/notifications.js';
 import { json } from '@sveltejs/kit';
 
 export async function POST({ request }) {
@@ -120,26 +121,22 @@ export async function POST({ request }) {
             }
 
             // --------------------------------------------------
-            // 4. Notifications belong to this event
+            // 4. Create activity and notifications
             // --------------------------------------------------
 
             if (notifyUsers?.length > 0) {
-                const placeholders = notifyUsers
-                    .map(() => '(?, ?, ?)')
-                    .join(', ');
-
-                const values = notifyUsers.flatMap((user) => [
-                    insertedId,
-                    user.id,
-                    'created'
-                ]);
-
-                await connection.query(
-                    `INSERT INTO event_notification
-                    (id_event, id_user_recipient, type)
-                    VALUES ${placeholders}`,
-                    values
-                );
+                await createNotification(connection, {
+                    id_user_actor: id_created_by,
+                    action: 'event_created',
+                    message: `Vytvořena nová událost: ${label}`,
+                    relations: [
+                        {
+                            relate_with: 'event',
+                            relation_id: insertedId
+                        }
+                    ],
+                    recipients: notifyUsers.map((user) => user.id)
+                });
             }
         }
 

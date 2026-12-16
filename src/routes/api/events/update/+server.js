@@ -125,24 +125,22 @@ export async function POST({ request }) {
         }
 
         // --------------------------------------------------
-        // Save notifications
+        // Save activity and notifications
         // --------------------------------------------------
 
         if (notifyUsers?.length > 0) {
-            const placeholders = notifyUsers.map(() => '(?, ?, ?)').join(', ');
-
-            const values = notifyUsers.flatMap((user) => [
-                id,
-                user.id,
-                'updated'
-            ]);
-
-            await connection.query(
-                `INSERT INTO event_notification
-					(id_event, id_user_recipient, type)
-				 VALUES ${placeholders}`,
-                values
-            );
+            await createNotification(connection, {
+                id_user_actor: id_created_by,
+                action: 'event_updated',
+                message: `Upravena událost: ${label}`,
+                relations: [
+                    {
+                        relate_with: 'event',
+                        relation_id: id
+                    }
+                ],
+                recipients: notifyUsers.map((user) => user.id)
+            });
         }
 
         await connection.commit();
