@@ -6,7 +6,8 @@ const ALLOWED_ACTIONS = [
     'it_support_requested',
     'feedback_added',
     'booking_announcement',
-    'user_event_added'
+    'user_event_added',
+    "user_event_removed"
 ];
 
 const ALLOWED_RELATIONS = [

@@ -13,6 +13,17 @@
 	export let closeModalFunction;
 </script>
 
+{#if data?.role}
+	<Tooltip>
+		<Pill
+			bgClr={data.role.background_color}
+			txtClr={data.role.text_color}
+			label="{data.role.label}&nbsp;(?)"
+		/>
+		<span slot="tooltip">{data.role.note}</span>
+	</Tooltip>
+{/if}
+
 {#if data?.event}
 	<Pill
 		label={data.event.label}
@@ -32,7 +43,9 @@
 			openEventModalFunction(data.event.id);
 		}}>Detail</button
 	>
-{:else if data?.userRegistered}
+{/if}
+
+{#if data?.userRegistered}
 	<p>
 		<b>
 			<TooltipUser
@@ -51,13 +64,4 @@
 	<a href="/itsupport">Detail</a>
 {:else if data?.feedback}
 	<p>{data.feedback.description}</p>
-{:else if data?.role}
-	<Tooltip>
-		<Pill
-			bgClr={data.role.background_color}
-			txtClr={data.role.text_color}
-			label="{data.role.label}&nbsp;(?)"
-		/>
-		<span slot="tooltip">{data.role.note}</span>
-	</Tooltip>
 {/if}
