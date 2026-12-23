@@ -71,7 +71,7 @@
 <br />
 <button class="custom-btn" on:click={switchNotificationsModal}>
 	Notifikace
-	{#if data.notifications.unreadCount > 0}&nbsp;(✦ <b>{data.notifications.unreadCount}</b>){/if}
+	{#if data.notifications?.unreadCount > 0}&nbsp;(✦ <b>{data.notifications.unreadCount}</b>){/if}
 </button>
 <br />
 {#if user.isSysAdmin()}<a href="/sysadmin">sysadmin</a><br /><br />{/if}

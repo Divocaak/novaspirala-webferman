@@ -5,7 +5,7 @@ const ALLOWED_ACTIONS = [
     'user_registered',
     'it_support_requested',
     'feedback_added',
-    'booking_opened',
+    'booking_announcement',
     'user_event_added'
 ];
 
@@ -14,7 +14,6 @@ const ALLOWED_RELATIONS = [
     'user',
     'role',
     'it_task',
-    'reservation',
     "feedback"
 ];
 

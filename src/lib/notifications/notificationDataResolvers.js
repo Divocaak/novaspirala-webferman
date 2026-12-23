@@ -62,3 +62,17 @@ export async function resolveFeedback(connection, relations) {
 
     return { feedback: result[0] ?? null };
 }
+
+export async function resolveBookingAnnouncement(connection, relations) {
+    const roleRelation = relations.find(relation => relation.relate_with === 'role');
+    if (!roleRelation) return {};
+    const [result] = await connection.query(
+        `SELECT
+            label, note, text_color, background_color
+        FROM role
+        WHERE id = ?;`,
+        [roleRelation.relation_id]
+    );
+
+    return { role: result[0] ?? null };
+}

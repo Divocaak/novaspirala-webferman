@@ -1,4 +1,4 @@
-import { resolveEvent, resolveFeedback, resolveNewItSupport, resolveUserRegistered } from "./notificationDataResolvers";
+import { resolveBookingAnnouncement, resolveEvent, resolveFeedback, resolveNewItSupport, resolveUserRegistered } from "./notificationDataResolvers";
 
 const availablePillData = {
     event_created: {
@@ -7,7 +7,7 @@ const availablePillData = {
         bgClr: '#C8EAD8'
     },
     event_updated: {
-        label: 'Aktualizovaná událost',
+        label: 'Upravena událost',
         txtClr: '#70521B',
         bgClr: '#F8E7B0'
     },
@@ -26,8 +26,8 @@ const availablePillData = {
         txtClr: '#59477A',
         bgClr: '#E4D9F5'
     },
-    booking_opened: {
-        label: 'Rezervace otevřena',
+    booking_announcement: {
+        label: 'Oznámení bookingu',
         txtClr: '#315F68',
         bgClr: '#CDE9EB'
     },
@@ -52,10 +52,7 @@ export const actionDataResolvers = {
     user_registered: resolveUserRegistered,
     it_support_requested: resolveNewItSupport,
     feedback_added: resolveFeedback,
-
-    booking_opened: async () => {
-        return {};
-    },
+    booking_announcement: resolveBookingAnnouncement,
 
     user_event_added: async () => {
         return {};

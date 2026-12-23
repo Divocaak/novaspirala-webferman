@@ -2,6 +2,7 @@
 	import { User } from '$lib/classes/user';
 	import LocalisedDateRange from '$lib/locale/LocalisedDateRange.svelte';
 	import Pill from '$lib/Pill.svelte';
+	import Tooltip from '$lib/tooltip/Tooltip.svelte';
 	import TooltipUser from '$lib/tooltip/TooltipUser.svelte';
 
 	export let user;
@@ -32,17 +33,31 @@
 		}}>Detail</button
 	>
 {:else if data?.userRegistered}
-	<TooltipUser
-		l_name={data.userRegistered.l_name}
-		f_name={data.userRegistered.f_name}
-		email={data.userRegistered.email}
-		phone={data.userRegistered.phone}
-		{user}
-	/>
+	<p>
+		<b>
+			<TooltipUser
+				l_name={data.userRegistered.l_name}
+				f_name={data.userRegistered.f_name}
+				email={data.userRegistered.email}
+				phone={data.userRegistered.phone}
+				{user}
+			/>
+		</b>
+		se zaregistroval.
+	</p>
 {:else if data?.itRequest}
 	<p><b>{data.itRequest.label}</b></p>
 	<p>{data.itRequest.description}</p>
 	<a href="/itsupport">Detail</a>
 {:else if data?.feedback}
 	<p>{data.feedback.description}</p>
+{:else if data?.role}
+	<Tooltip>
+		<Pill
+			bgClr={data.role.background_color}
+			txtClr={data.role.text_color}
+			label="{data.role.label}&nbsp;(?)"
+		/>
+		<span slot="tooltip">{data.role.note}</span>
+	</Tooltip>
 {/if}
