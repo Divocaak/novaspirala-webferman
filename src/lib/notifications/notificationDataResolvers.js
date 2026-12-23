@@ -1,0 +1,22 @@
+export async function resolveEvent(connection, relations) {
+    const eventRelation = relations.find(relation => relation.relate_with === 'event');
+    if (!eventRelation) return {};
+    const [events] = await connection.query(
+        `SELECT
+            e.id,
+            e.label,
+            e.date_from,
+            e.date_to,
+            e.text_color,
+            e.background_color,
+            v.label AS venue_label,
+            v.background_color AS venue_background_color,
+            v.text_color AS venue_text_color
+        FROM event e
+        INNER JOIN venue v ON e.id_venue = v.id
+        WHERE e.id = ?;`,
+        [eventRelation.relation_id]
+    );
+
+    return { event: events[0] ?? null };
+}

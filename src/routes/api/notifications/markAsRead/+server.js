@@ -7,7 +7,7 @@ export async function POST({ request, locals }) {
         if (!locals.user) return json({ message: 'Unauthorized' }, { status: 401 });
 
         const { id } = await request.json();
-        if (!Number.isInteger(id) || id <= 0) return json({ message: 'Invalid notification ID.' }, { status: 400 });
+        if (!Number.isInteger(id) || id <= 0) return json({ message: 'Neplatné ID notifikace.' }, { status: 400 });
 
         const [result] = await pool.query(
             `UPDATE notification
@@ -17,9 +17,8 @@ export async function POST({ request, locals }) {
             [id, locals.user.id]
         );
 
-        if (result.affectedRows === 0) return json({ message: 'Notification not found.' }, { status: 404 });
-
-        return json({ message: 'Notification marked as read.' }, { status: 200 });
+        if (result.affectedRows === 0) return json({ message: 'Notifikace nenalezena.' }, { status: 404 });
+        return json({ message: 'Označeno jako přečtené.' }, { status: 200 });
 
     } catch (error) {
         console.error(error);

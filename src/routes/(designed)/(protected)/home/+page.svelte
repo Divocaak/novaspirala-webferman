@@ -10,13 +10,13 @@
 	import NotificationsModal from '$lib/modal/NotificationsModal.svelte';
 	import ExportAttendanceButton from '$lib/buttons/ExportAttendanceButton.svelte';
 	import DateFilter from '$lib/DateFilter.svelte';
+	import EventModal from '$lib/modal/EventModal.svelte';
 
 	export let data;
 	const user = User.fromJSON(data.user);
 
-	const now = new Date();
-	const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
+	let showEmptyDays = true;
+	let showTable = false;
 	let id_venue, id_genre;
 	$: params = $page.url.searchParams;
 	$: id_venue = findInSelect(data.venues, params.get('id_venue'));
@@ -25,52 +25,55 @@
 	$: date_to = params.get('date_to');
 	$: onlyWhereAssigned = params.get('only_uid') === String(user.id);
 
-	let showEmptyDays = true;
-
+	const now = new Date();
+	const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 	function updateParams(updates) {
 		const next = new URLSearchParams(params);
-
 		for (const [key, value] of Object.entries(updates)) {
 			if (!value) next.delete(key);
 			else next.set(key, value);
 		}
-
 		goto(`/home?${next.toString()}`);
 	}
 
-	let showTable = false;
+	$: eventId = $page.url.searchParams.get('eventId');
+	const openEventModal = (id) => {
+		if (!id) return;
+		const url = new URL($page.url);
+		url.searchParams.set('eventId', id);
+		goto(url, { keepfocus: true, noScroll: true });
+	};
+
+	const closeEventModal = () => {
+		const url = new URL($page.url);
+		url.searchParams.delete('eventId');
+		goto(url, { keepfocus: true, noScroll: true });
+	};
 
 	let showBookingModal = false;
 	let selectedEvent = null;
-
 	const openBookingModal = (eventData) => {
 		selectedEvent = eventData;
 		showBookingModal = true;
 	};
-
 	const closeBookingModal = () => {
 		showBookingModal = false;
 		selectedEvent = null;
 	};
 
 	let notificationsModalShown = false;
-	const switchNotificationsModal = () => {
-		notificationsModalShown = !notificationsModalShown;
-	};
+	const switchNotificationsModal = () => (notificationsModalShown = !notificationsModalShown);
 
-	function toggleOnlyWhereAssigned(checked) {
-		updateParams({ only_uid: checked ? user.id : null });
-	}
+	const toggleOnlyWhereAssigned = (checked) => updateParams({ only_uid: checked ? user.id : null });
 </script>
 
 <h2>home</h2>
 <br />
-<!-- {#if data.notifications.length > 0} -->
-<!-- TODO notifikace (x nových) -->
 <button class="custom-btn" on:click={switchNotificationsModal}>
-	✦ <b>{data.notifications.length}</b> nové notifikace
-</button><br />
-<!-- {/if} -->
+	Notifikace
+	{#if data.notifications.unreadCount > 0}&nbsp;(✦ <b>{data.notifications.unreadCount}</b>){/if}
+</button>
+<br />
 {#if user.isSysAdmin()}<a href="/sysadmin">sysadmin</a><br /><br />{/if}
 {#if user.hasSubtitlesRole()}<a href="/subtitles">Titulky</a><br />{/if}
 {#if user.isAllowedToITSupport()}<a href="/itsupport">IT podpora</a><br />{/if}
@@ -113,6 +116,7 @@
 			{startOfDay}
 			{showEmptyDays}
 			openBookingModalFunction={openBookingModal}
+			openEventModalFunction={openEventModal}
 		/>
 	{:else}
 		<EventTable
@@ -127,6 +131,15 @@
 			openBookingModalFunction={openBookingModal}
 		/>
 	{/if}
+	{#if eventId}
+		<EventModal
+			eventId={Number(eventId)}
+			closeModalFunction={closeEventModal}
+			{user}
+			{startOfDay}
+			openBookingModalFunction={openBookingModal}
+		/>
+	{/if}
 	{#if showBookingModal}
 		<BookingModal {selectedEvent} closeModalFunction={closeBookingModal} {user} />
 	{/if}
@@ -134,7 +147,8 @@
 		<NotificationsModal
 			closeModalFunction={switchNotificationsModal}
 			{user}
-			notifications={data.notifications}
+			notifications={data.notifications.notifications}
+			openEventModalFunction={openEventModal}
 		/>
 	{/if}
 {/if}
