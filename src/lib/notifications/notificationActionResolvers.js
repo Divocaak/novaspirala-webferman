@@ -1,4 +1,4 @@
-import { resolveEvent, resolveUserRegistered } from "./notificationDataResolvers";
+import { resolveEvent, resolveNewItSupport, resolveUserRegistered } from "./notificationDataResolvers";
 
 const availablePillData = {
     event_created: {
@@ -50,10 +50,7 @@ export const actionDataResolvers = {
     event_created: resolveEvent,
     event_updated: resolveEvent,
     user_registered: resolveUserRegistered,
-
-    it_support_requested: async () => {
-        return {};
-    },
+    it_support_requested: resolveNewItSupport,
 
     feedback_added: async () => {
         return {};

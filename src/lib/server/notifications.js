@@ -13,7 +13,7 @@ const ALLOWED_RELATIONS = [
     'event',
     'user',
     'role',
-    'production',
+    'it_task',
     'reservation'
 ];
 
@@ -96,10 +96,12 @@ export async function createNotification(connection, { id_user_actor, action, me
 }
 
 /*
+    let connection = await pool.getConnection();
     await connection.beginTransaction();
 
     try {
-        // after other database operations
+        // const [result] = await connection.query();
+
         const notification = await createNotification(connection, {
             id_user_actor: locals.user.id,
             action: 'user_event_added',
@@ -112,9 +114,11 @@ export async function createNotification(connection, { id_user_actor, action, me
         });
 
         await connection.commit();
+        return json({ message: 'Úspěch' }, { status: 201 });
     } catch (error) {
         await connection.rollback();
-        throw error;
+        console.error(error);
+        return json({ message: 'Stala se chyba.' }, { status: 500 });
     } finally {
         connection.release();
     }

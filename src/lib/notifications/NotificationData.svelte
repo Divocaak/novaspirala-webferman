@@ -39,4 +39,8 @@
 		phone={data.userRegistered.phone}
 		{user}
 	/>
+{:else if data?.itRequest}
+	<p><b>{data.itRequest.label}</b></p>
+	<p>{data.itRequest.description}</p>
+	<a href="/itsupport">Detail</a>
 {/if}

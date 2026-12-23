@@ -28,8 +28,6 @@ export async function POST({ request }) {
             [login, passwordHash, email, (phone ? parseInt(phone) : null), fName, lName]
         );
 
-
-
         const notification = await createNotification(connection, {
             id_user_actor: result.insertId,
             action: 'user_registered',
@@ -39,8 +37,6 @@ export async function POST({ request }) {
             ],
             recipients: [Number(USER_ADMIN_ID), Number(USER_MADMIN_ID)]
         });
-
-
 
         await connection.commit();
 

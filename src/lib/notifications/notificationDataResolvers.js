@@ -34,3 +34,17 @@ export async function resolveUserRegistered(connection, relations) {
 
     return { userRegistered: result[0] ?? null };
 }
+
+export async function resolveNewItSupport(connection, relations) {
+    const requestRelation = relations.find(relation => relation.relate_with === 'it_task');
+    if (!requestRelation) return {};
+    const [result] = await connection.query(
+        `SELECT
+            label, description
+        FROM it_task
+        WHERE id = ?;`,
+        [requestRelation.relation_id]
+    );
+
+    return { itRequest: result[0] ?? null };
+}
