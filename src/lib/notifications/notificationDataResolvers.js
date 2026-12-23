@@ -48,3 +48,17 @@ export async function resolveNewItSupport(connection, relations) {
 
     return { itRequest: result[0] ?? null };
 }
+
+export async function resolveFeedback(connection, relations) {
+    const feedbackRelation = relations.find(relation => relation.relate_with === 'feedback');
+    if (!feedbackRelation) return {};
+    const [result] = await connection.query(
+        `SELECT
+            description
+        FROM feedback
+        WHERE id = ?;`,
+        [feedbackRelation.relation_id]
+    );
+
+    return { feedback: result[0] ?? null };
+}

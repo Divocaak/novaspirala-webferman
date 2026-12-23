@@ -43,4 +43,6 @@
 	<p><b>{data.itRequest.label}</b></p>
 	<p>{data.itRequest.description}</p>
 	<a href="/itsupport">Detail</a>
+{:else if data?.feedback}
+	<p>{data.feedback.description}</p>
 {/if}

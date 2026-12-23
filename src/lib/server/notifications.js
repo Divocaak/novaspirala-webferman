@@ -14,7 +14,8 @@ const ALLOWED_RELATIONS = [
     'user',
     'role',
     'it_task',
-    'reservation'
+    'reservation',
+    "feedback"
 ];
 
 /**
@@ -110,7 +111,7 @@ export async function createNotification(connection, { id_user_actor, action, me
                 { relate_with: 'event', relation_id: eventId },
                 { relate_with: 'user', relation_id: assignedUserId }
             ],
-            recipients: [assignedUserId]
+            recipients: [Number(USER_ADMIN_ID), Number(USER_MADMIN_ID)]
         });
 
         await connection.commit();
