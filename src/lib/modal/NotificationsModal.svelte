@@ -92,7 +92,14 @@
 							{user}
 						/>
 					</td>
-					<td><NotificationData data={notif.data} {openEventModalFunction} {closeModalFunction}/></td>
+					<td>
+						<NotificationData
+							data={notif.data}
+							{openEventModalFunction}
+							{closeModalFunction}
+							{user}
+						/>
+					</td>
 					<td>
 						{#if !notif.isRead}
 							<button type="button" on:click={() => markAsRead(notif)}> Přečteno </button>

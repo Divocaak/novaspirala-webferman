@@ -20,3 +20,17 @@ export async function resolveEvent(connection, relations) {
 
     return { event: events[0] ?? null };
 }
+
+export async function resolveUserRegistered(connection, relations) {
+    const userRelation = relations.find(relation => relation.relate_with === 'user');
+    if (!userRelation) return {};
+    const [result] = await connection.query(
+        `SELECT
+            id, login, email, phone, f_name, l_name
+        FROM user
+        WHERE id = ?;`,
+        [userRelation.relation_id]
+    );
+
+    return { userRegistered: result[0] ?? null };
+}

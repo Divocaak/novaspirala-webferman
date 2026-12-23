@@ -1,6 +1,8 @@
 import { pool } from '$lib/db/mysql.js';
 import { hashPassword } from '$lib/auth';
 import { json } from '@sveltejs/kit';
+import { USER_ADMIN_ID, USER_MADMIN_ID } from '$env/static/private';
+import { createNotification } from '$lib/server/notifications.js';
 
 export async function POST({ request }) {
     let connection;
@@ -25,6 +27,20 @@ export async function POST({ request }) {
         const [result] = await connection.query('INSERT INTO user (login, pass_hash, email, phone, f_name, l_name) VALUES (?, ?, ?, ?, ?, ?)',
             [login, passwordHash, email, (phone ? parseInt(phone) : null), fName, lName]
         );
+
+
+
+        const notification = await createNotification(connection, {
+            id_user_actor: result.insertId,
+            action: 'user_registered',
+            message: 'Nová registrace',
+            relations: [
+                { relate_with: 'user', relation_id: result.insertId }
+            ],
+            recipients: [Number(USER_ADMIN_ID), Number(USER_MADMIN_ID)]
+        });
+
+
 
         await connection.commit();
 

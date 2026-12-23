@@ -1,6 +1,11 @@
 <script>
+	import { User } from '$lib/classes/user';
 	import LocalisedDateRange from '$lib/locale/LocalisedDateRange.svelte';
 	import Pill from '$lib/Pill.svelte';
+	import TooltipUser from '$lib/tooltip/TooltipUser.svelte';
+
+	export let user;
+	const userData = User.fromJSON(user);
 
 	export let data;
 	export let openEventModalFunction;
@@ -26,4 +31,12 @@
 			openEventModalFunction(data.event.id);
 		}}>Detail</button
 	>
+{:else if data?.userRegistered}
+	<TooltipUser
+		l_name={data.userRegistered.l_name}
+		f_name={data.userRegistered.f_name}
+		email={data.userRegistered.email}
+		phone={data.userRegistered.phone}
+		{user}
+	/>
 {/if}

@@ -73,7 +73,6 @@ export async function createNotification(connection, { id_user_actor, action, me
     if (!Array.isArray(recipients) || recipients.length === 0) throw new Error('At least one notification recipient is required.');
     if (recipients.some(id => !Number.isInteger(id) || id <= 0)) throw new Error('Invalid notification recipient.');
     recipients = [...new Set(recipients)];
-
     const placeholders = recipients.map(() => '?').join(', ');
     const [users] = await connection.execute(
         `SELECT id
