@@ -1,4 +1,4 @@
-import { createHash, randomBytes, pbkdf2Sync } from 'crypto';
+import { randomBytes, pbkdf2Sync } from 'crypto';
 
 export function hashPassword(password) {
     const salt = randomBytes(16).toString('hex');

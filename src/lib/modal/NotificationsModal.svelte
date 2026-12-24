@@ -1,18 +1,18 @@
 <script>
-	import { onMount } from 'svelte';
 	import { User } from '$lib/classes/user';
+	import { getLocalisedDate } from '$lib/locale/localisedDateRangeText';
 	import Modal from '$lib/modal/Modal.svelte';
+	import { getActionPillData } from '$lib/notifications/notificationActionResolvers';
+	import NotificationData from '$lib/notifications/NotificationData.svelte';
 	import Pill from '$lib/Pill.svelte';
-	import LocalisedDateRange from '$lib/locale/LocalisedDateRange.svelte';
+	import TooltipUser from '$lib/tooltip/TooltipUser.svelte';
 
 	export let closeModalFunction;
 	export let notifications;
+	export let openEventModalFunction;
 
 	export let user;
 	const userData = User.fromJSON(user);
-
-	let error = '';
-	let success = '';
 
 	let selectedNotifications = new Set();
 	function toggleNotification(id) {
@@ -21,39 +21,36 @@
 		else updated.add(id);
 		selectedNotifications = updated;
 	}
-	function selectAll() {
-		selectedNotifications = new Set(notifications.map((n) => n.id));
-	}
-	function resetAll() {
-		selectedNotifications = new Set();
-	}
+	const selectAll = () => (selectedNotifications = new Set(notifications.map((n) => n.id)));
+	const resetAll = () => (selectedNotifications = new Set());
 
 	async function markAsRead(notifs) {
 		const notificationsToRead = Array.isArray(notifs) ? notifs : [notifs];
+		const unreadNotifications = notificationsToRead.filter((notif) => !notif.isRead);
+		const results = await Promise.all(
+			unreadNotifications.map((notif) =>
+				fetch('/api/notifications/markAsRead', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ id: notif.id })
+				})
+			)
+		);
 
-		const response = await fetch('/api/eventNotifications/update', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				notifications: notificationsToRead.map((notif) => ({
-					id: notif.id,
-					id_event: notif.id_event,
-					id_user_recipient: notif.id_user_recipient
-				}))
-			})
-		});
-
-		if (response.ok) {
-			const ids = new Set(notificationsToRead.map((notif) => notif.id));
-			notifications = notifications.filter((n) => !ids.has(n.id));
-			for (const id of ids) selectedNotifications.delete(id);
-			selectedNotifications = new Set(selectedNotifications);
+		if (results.every((response) => response.ok)) {
+			const ids = new Set(unreadNotifications.map((notif) => notif.id));
+			notifications = notifications.map((notif) =>
+				ids.has(notif.id) ? { ...notif, isRead: 1 } : notif
+			);
+			selectedNotifications = new Set([...selectedNotifications].filter((id) => !ids.has(id)));
+		} else {
+			alert('Některé notifikace se nepodařilo označit jako přečtené.');
 		}
 	}
 </script>
 
 <Modal {closeModalFunction}>
-	<h1>Event notifikace</h1>
+	<h1>Notifikace</h1>
 	<div class="actions">
 		<button type="button" on:click={selectAll}>Vybrat vše</button>
 		<button type="button" on:click={resetAll}>Zrušit výběr</button>
@@ -62,37 +59,51 @@
 		<thead>
 			<tr>
 				<th></th>
-				<th scope="col">Název eventu</th>
-				<th scope="col">Od, do</th>
-				<th scope="col">Typ notifikace</th>
+				<th scope="col">Zpráva</th>
+				<th scope="col">Typ</th>
+				<th scope="col">Doručeno</th>
+				<th scope="col">Odesílatel</th>
+				<th scope="col">Data</th>
+				<th scope="col"></th>
 				<th></th>
 			</tr>
 		</thead>
 		<tbody>
 			{#each notifications as notif}
-				<tr>
+				<tr class:read={notif.isRead}>
 					<td>
-						<input
-							type="checkbox"
-							checked={selectedNotifications.has(notif.id)}
-							on:change={() => toggleNotification(notif.id)}
+						{#if !notif.isRead}
+							<input
+								type="checkbox"
+								checked={selectedNotifications.has(notif.id)}
+								on:change={() => toggleNotification(notif.id)}
+							/>
+						{/if}
+					</td>
+					<td>{notif.message}</td>
+					<td><Pill {...getActionPillData(notif.action)} /></td>
+					<td>{getLocalisedDate(notif.created_at, true)}</td>
+					<td>
+						<TooltipUser
+							l_name={notif.actor_l_name}
+							f_name={notif.actor_f_name}
+							email={notif.actor_email}
+							phone={notif.actor_phone}
+							{user}
 						/>
 					</td>
 					<td>
-						<Pill label={notif.label} txtClr={notif.text_color} bgClr={notif.background_color} />
+						<NotificationData
+							data={notif.data}
+							{openEventModalFunction}
+							{closeModalFunction}
+							{user}
+						/>
 					</td>
 					<td>
-						<LocalisedDateRange from={notif.date_from} to={notif.date_to} wrap={true} />
-					</td>
-					<td>
-						{#if notif.type == 'created'}
-							<Pill label="Vytvořeno" txtClr="#1F2937" bgClr="#A8E6CF" />
-						{:else}
-							<Pill label="Aktualizováno" txtClr="#3A2E00" bgClr="#F7DC6F" />
+						{#if !notif.isRead}
+							<button type="button" on:click={() => markAsRead(notif)}> Přečteno </button>
 						{/if}
-					</td>
-					<td>
-						<button type="button" on:click={() => markAsRead(notif)}> Označit přečtené </button>
 					</td>
 				</tr>
 			{/each}
@@ -104,15 +115,13 @@
 			type="button"
 			on:click={() => markAsRead(notifications.filter((n) => selectedNotifications.has(n.id)))}
 		>
-			Označit vybrané jako přečtené ({selectedNotifications.size})
+			Označit {selectedNotifications.size} jako přečtené
 		</button>
 	{/if}
 </Modal>
 
 <style>
-	.actions {
-		display: flex;
-		gap: 0.5rem;
-		margin-bottom: 0.5rem;
+	tr.read {
+		opacity: 0.55;
 	}
 </style>

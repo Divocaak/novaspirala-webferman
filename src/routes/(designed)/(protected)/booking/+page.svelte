@@ -28,28 +28,21 @@
 
 	$: sortedEvents = [...data.events].sort((a, b) => new Date(a.date_from) - new Date(b.date_from));
 
-	function getBookings(eventId, roleId) {
-		return data.bookings
+	const getBookings = (eventId, roleId) =>
+		data.bookings
 			.filter((booking) => booking.id_event === eventId && booking.id_role === roleId)
 			.sort((a, b) => new Date(a.booked) - new Date(b.booked));
-	}
 
-	function getRoleLimit(eventId, roleId) {
-		return (
-			data.roleLimits.find(
-				(limit) =>
-					Number(limit.id_event) === Number(eventId) && Number(limit.id_role) === Number(roleId)
-			)?.limit ?? null
-		);
-	}
+	const getRoleLimit = (eventId, roleId) =>
+		data.roleLimits.find(
+			(limit) =>
+				Number(limit.id_event) === Number(eventId) && Number(limit.id_role) === Number(roleId)
+		)?.limit ?? null;
 
-	function getSelectedCount(eventId, roleId) {
-		return getBookings(eventId, roleId).filter((booking) => booking.active == 1).length;
-	}
+	const getSelectedCount = (eventId, roleId) =>
+		getBookings(eventId, roleId).filter((booking) => booking.active == 1).length;
 
-	function isSelected(booking) {
-		return booking.active == 1;
-	}
+	const isSelected = (booking) => booking.active == 1;
 
 	function toggleBooking(booking) {
 		booking.active = booking.active ? 0 : 1;
@@ -62,18 +55,12 @@
 	}
 
 	function selectAll(eventId, roleId) {
-		for (const booking of getBookings(eventId, roleId)) {
-			booking.active = 1;
-		}
-
+		for (const booking of getBookings(eventId, roleId)) booking.active = 1;
 		data.bookings = [...data.bookings];
 	}
 
 	function resetAll(eventId, roleId) {
-		for (const booking of getBookings(eventId, roleId)) {
-			booking.active = 0;
-		}
-
+		for (const booking of getBookings(eventId, roleId)) booking.active = 0;
 		data.bookings = [...data.bookings];
 	}
 
@@ -107,12 +94,50 @@
 			saving = false;
 		}
 	}
+
+	async function openBookingForRole(role) {
+		const dateFrom = $page.url.searchParams.get('date_from');
+		const dateTo = $page.url.searchParams.get('date_to');
+		const confirmation = confirm(
+			`Chcete oznámit možnost bookování pro roli ${role.label} v rozmezí ${dateFrom} do ${dateTo}`
+		);
+		if (!confirmation) return;
+
+		try {
+			const usersResponse = await fetch(`/api/users/getAllWithRole?rid=${role.id}`);
+			if (!usersResponse.ok) throw new Error('Nepodařilo se načíst uživatele.');
+			const users = await usersResponse.json();
+			const recipients = users.map((user) => user.id);
+			const res = await fetch('/api/notifications/send', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					id_user_actor: user.id,
+					action: 'booking_announcement',
+					message: `Booking pro roli ${role.label} v rozmezí ${dateFrom} do ${dateTo} je otevřen.`,
+					relations: [{ relate_with: 'role', relation_id: role.id }],
+					recipients: recipients
+				})
+			});
+
+			const response = await res.json();
+			if (!res.ok) throw new Error(response.message || 'Nepodařilo se rozeslat notifikace.');
+			alert(response.message || 'Notifikace rozeslány.');
+		} catch (error) {
+			console.error(error);
+			alert(error.message || 'Chyba při odesílání notifikací.');
+		}
+	}
 </script>
 
 <a href="/">zpět</a><br />
 <h2>Booking</h2>
 
 <DateFilter {params} onChange={updateParams} />
+
+{#each data.userRoles as role}
+	<button on:click={() => openBookingForRole(role)}>Oznámit booking pro <b>{role.label}</b></button>
+{/each}
 
 <table>
 	<thead>

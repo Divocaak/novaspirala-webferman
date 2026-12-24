@@ -12,21 +12,21 @@ export const load = async ({ locals, url, params, fetch }) => {
     const id_genre = url.searchParams.get('id_genre');
     const only_uid = url.searchParams.get('only_uid');
 
-    const [rolesRes, eventsRes, venuesRes, genresRes, eventNotificationRes, vacationsRes] = await Promise.all([
+    const [rolesRes, eventsRes, venuesRes, genresRes, notificationRes, vacationsRes] = await Promise.all([
         fetch("/api/roles/getAll"),
         fetch(`/api/events/getAll?${new URLSearchParams({ date_from, date_to, id_venue, id_genre, only_uid })}`),
         fetch("/api/venues/getAllForForm"),
         fetch("/api/genres/getAllForForm"),
-        fetch(`/api/users/getAllEventNotifications?${new URLSearchParams({ uid: user.id })}`),
+        fetch(`/api/notifications/getAll`),
         user.isAllowedToWriteVacation() ? fetch(`/api/vacation/getAll?${new URLSearchParams({ date_from, date_to })}`) : Promise.resolve(null)
     ]);
 
-    const [rolesData, eventsData, venuesData, genresData, eventNotificationData] = await Promise.all([
+    const [rolesData, eventsData, venuesData, genresData, notificationData] = await Promise.all([
         rolesRes.json(),
         eventsRes.json(),
         venuesRes.json(),
         genresRes.json(),
-        eventNotificationRes.json()
+        notificationRes.json()
     ]);
     const vacationsData = vacationsRes ? await vacationsRes.json() : [];
 
@@ -52,7 +52,7 @@ export const load = async ({ locals, url, params, fetch }) => {
         events: enrichedEvents,
         venues: venuesData,
         genres: genresData,
-        notifications: eventNotificationData,
+        notifications: notificationData,
         vacations: vacationsData
     }
 }

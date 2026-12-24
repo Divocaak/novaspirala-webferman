@@ -3,23 +3,17 @@ import { redirect } from '@sveltejs/kit';
 
 export async function handle({ event, resolve }) {
     const session = event.cookies.get('session');
-
-    if (session) {
-        event.locals.user = JSON.parse(session);
-    } else {
-        event.locals.user = null;
-    }
+    event.locals.user = session ? JSON.parse(session) : null;
 
     const pathname = event.route?.id ?? event.url.pathname;
-
     if (pathname == "/") throw redirect(302, !event.locals.user ? '/login' : "/home");
-
     if (pathname.startsWith('/(designed)/(protected)')) {
-        if (!event.locals.user) throw redirect(302, '/login');
+        if (!event.locals.user) {
+            const redirectTo = encodeURIComponent(event.url.pathname + event.url.search);
+            throw redirect(302, `/login?redirect=${redirectTo}`);
+        }
 
         const user = User.fromJSON(event.locals.user);
-
-        // Restrict access to /sysadmin for non-sysadmins
         if (pathname.includes('/sysadmin') && !user.isSysAdmin()) throw redirect(302, '/403'); // Redirect to Forbidden page
         if (pathname.includes('/form') && !(user.isAllowedToCreate() || user.hasManagingRole)) throw redirect(302, '/403'); // Redirect to Forbidden page
         if (pathname.includes('/itsupport') && !(user.isAllowedToITSupport() || user.isSysAdmin())) throw redirect(302, '/403'); // Redirect to Forbidden page

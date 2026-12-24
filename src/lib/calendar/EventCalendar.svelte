@@ -1,7 +1,6 @@
 <script>
 	import EventCell from '$lib/calendar/EventCell.svelte';
 	import { getLocalisedDate } from '$lib/locale/localisedDateRangeText';
-	import EventModal from '$lib/modal/EventModal.svelte';
 	import TooltipUser from '$lib/tooltip/TooltipUser.svelte';
 
 	export let events = null;
@@ -10,9 +9,8 @@
 	export let date_from;
 	export let date_to;
 	export let user;
-	export let startOfDay;
-	export let openBookingModalFunction;
 	export let showEmptyDays = true;
+	export let openEventModalFunction;
 
 	function toLocalISO(date) {
 		const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -101,30 +99,7 @@
 	}
 
 	$: rolesMap = new Map(roles.map((role) => [role.id, role]));
-
-	let showModal = false;
-	let selectedData = null;
-
-	const openModal = (eventData) => {
-		selectedData = eventData.detail;
-		showModal = true;
-	};
-
-	const closeModal = () => {
-		showModal = false;
-		selectedData = null;
-	};
 </script>
-
-{#if showModal}
-	<EventModal
-		{selectedData}
-		closeModalFunction={closeModal}
-		{user}
-		{startOfDay}
-		{openBookingModalFunction}
-	/>
-{/if}
 
 <div class="calendar-grid" style="--venue-count: {allVenues.length}">
 	<div class="header">Datum</div>
@@ -158,7 +133,7 @@
 						<EventCell
 							event={ev}
 							roles={rolesMap}
-							on:select={(eventData) => openModal(eventData)}
+							on:select={(eventData) => openEventModalFunction(eventData.detail.event.id)}
 						/>
 					{/each}
 				</div>
@@ -200,7 +175,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: start;
-		gap: .2rem;
+		gap: 0.2rem;
 
 		font-weight: normal;
 		font-size: 0.8rem;
