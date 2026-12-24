@@ -1,5 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 
 	let login = '';
 	let password = '';
@@ -14,7 +15,10 @@
 		});
 
 		if (response.ok) {
-			window.location.href = '/';
+			const redirectTo = $page.url.searchParams.get('redirect');
+			const destination =
+				redirectTo?.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/home';
+			await goto(destination);
 		} else {
 			const data = await response.json();
 			error = data.message;
