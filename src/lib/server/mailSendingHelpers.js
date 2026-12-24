@@ -1,5 +1,6 @@
 import { google } from 'googleapis';
-import { PUBLIC_GOOGLE_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN } from '$env/static/private';
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN } from '$env/static/private';
+import { PUBLIC_GOOGLE_EMAIL } from '$env/static/public';
 import { randomUUID } from 'node:crypto';
 
 const MIN_RECAPTCHA_SCORE = 0.5;

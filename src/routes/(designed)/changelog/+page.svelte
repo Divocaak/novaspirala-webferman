@@ -2,6 +2,24 @@
 	import MarkdownIt from 'markdown-it';
 	const md = new MarkdownIt();
 	const source = `
+### build 0.2.9, release 24. 12. 2026
+- milník __Systém notifikací__
+
+#### přidáno
+- rozesílání notifikací do emailů
+- notifikace oznamující nově registrovaného uživatele (_sysadmin_)
+- notifikace oznamující nový požadavek na IT podporu (_sysadmin_)
+- notifikace oznamující novou zpětnou vazbu (_sysadmin_)
+- vedoucí sekce může své sekci poslat notifikaci o otevření bookingu na vybrané časové rozmezí
+- notifikace oznamující přiřazení/odebrání z eventu
+
+#### upraveno
+- dosavadní systém notifikací (zaměřené pouze na přidání/úpravu eventu)
+- tabulka zobrazování notifikací
+- aplikace si pamatuje cílovou adresu, i když je směrování přerušeno nutným loginem
+- funkcionalita zobrazování/vyvolávání okna s detailem eventu
+
+
 ### build 0.2.8, release 24. 11. 2026
 - milník __Poznatky z provozu__
 
