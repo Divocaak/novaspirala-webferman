@@ -50,7 +50,7 @@
 </script>
 
 <Modal {closeModalFunction}>
-	<h1>Event notifikace</h1>
+	<h1>Notifikace</h1>
 	<div class="actions">
 		<button type="button" on:click={selectAll}>Vybrat vše</button>
 		<button type="button" on:click={resetAll}>Zrušit výběr</button>

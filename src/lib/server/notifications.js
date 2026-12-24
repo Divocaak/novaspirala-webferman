@@ -1,3 +1,6 @@
+import { PUBLIC_GOOGLE_EMAIL } from "$env/static/public";
+import { getActionPillData } from "$lib/notifications/notificationActionResolvers";
+import { sendEmailGmailAPI } from "$lib/server/mailSendingHelpers";
 
 const ALLOWED_ACTIONS = [
     'event_created',
@@ -93,6 +96,11 @@ export async function createNotification(connection, { id_user_actor, action, me
         [values]
     );
 
+    const eventRelation = relations.find(relation => relation.relate_with === 'event');
+    const eventId = eventRelation?.relation_id ?? null;
+    const htmlLinkAddress = eventId != null ? `https://fermannovaspirala.cz/home?eventId=${eventId}` : null;
+    await sendEmails(connection, { recipientsIds: recipients, subject: getActionPillData(action).label, text: message, htmlLinkAddress })
+
     return { id_activity, notifications_created: recipients.length };
 }
 
@@ -124,3 +132,20 @@ export async function createNotification(connection, { id_user_actor, action, me
         connection.release();
     }
 */
+
+async function sendEmails(connection, { recipientsIds, subject, text, htmlLinkAddress }) {
+    if (!Array.isArray(recipientsIds) || recipientsIds.length === 0) return;
+    const uniqueIds = [...new Set(recipientsIds)];
+    const [users] = await connection.query('SELECT email FROM user WHERE id IN (?) AND email IS NOT NULL AND email != ?', [uniqueIds, '']);
+    const recipientsAddresses = users.map(user => user.email);
+    if (recipientsAddresses.length === 0) return;
+
+    const noreply = "Zpráva je generovaná automaticky, neodopovídejte na ni - nikdo si to nepřečte.";
+    return await sendEmailGmailAPI({
+        to: PUBLIC_GOOGLE_EMAIL,
+        bcc: recipientsAddresses,
+        subject,
+        text: `${text}\n\n${noreply}`,
+        html: `${text}${htmlLinkAddress != null ? `<br/><br/><a href="${htmlLinkAddress}">Detail</a>` : ""}<br/><br/>${noreply}`
+    });
+}
